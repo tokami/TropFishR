@@ -212,3 +212,15 @@ test_that("catchCurve keeps the names of its result when the ogive is estimated"
     expect_false(anyDuplicated(names(res)) > 0)
     expect_true(is.finite(res$L50) && is.finite(res$L75) && res$L50 < res$L75)
 })
+
+test_that("catchCurve estimates the selection ogive of age composition data", {
+    ## the growth parameters were only set for length-frequency data, so the
+    ## ogive of age data failed with "object 'Linf' not found"
+    data(whiting)
+    res <- catchCurve(whiting, catch_columns = 1, reg_int = c(3, 6),
+                      calc_ogive = TRUE, plot = FALSE)
+    expect_true(all(is.finite(c(res$t50, res$t75, res$t95))))
+    expect_true(res$t50 < res$t75 && res$t75 < res$t95)
+    expect_false(any(c("L50", "L75", "L95") %in% names(res)))
+    expect_false(anyDuplicated(names(res)) > 0)
+})
