@@ -340,6 +340,12 @@ catchCurve <- function(param,
       "Age/length classes and catch vector do not have the same length!"))
   }
 
+  # Growth parameters: only length-frequency data uses them (below). Age data
+  # has none, so its selection ogive gives t50, t75 and t95 but no L50, L75 or L95.
+  Linf <- NULL
+  K <- NULL
+  t0 <- NULL
+
   # Length converted catch curve
     if("midLengths" %in% names(res) == TRUE){
         if("par" %in% names(res)){
