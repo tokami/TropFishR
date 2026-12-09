@@ -115,6 +115,12 @@
 
 ### Bug fixes
 
+- `catchCurve` with `calc_ogive = TRUE` on age composition data
+  (`param$age`) failed with “object ‘Linf’ not found” after fitting the
+  selection ogive, because the growth parameters were only set for
+  length-frequency data. It now returns `t50`, `t75` and `t95` (and no
+  `L50`, `L75` or `L95`). A variable `Linf` or `K` in the user’s
+  workspace is no longer picked up.
 - `catchCurve` with `calc_ogive = TRUE`: when the selection ogive could
   not be estimated (fewer than two length or age classes below the
   regression interval with an observed selectivity between 0 and 1),
