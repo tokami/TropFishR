@@ -1,13 +1,19 @@
 TropFishR <img src="man/figures/logo.png" align="right" alt="TropFishR logo"  style="height:170px; width:auto;" />
 =====
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![CRAN version](https://www.r-pkg.org/badges/version/TropFishR)](https://cran.r-project.org/package=TropFishR)
+[![R-CMD-check](https://github.com/tokami/TropFishR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tokami/TropFishR/actions/workflows/R-CMD-check.yaml)
+[![CRAN
+version](https://www.r-pkg.org/badges/version/TropFishR)](https://cran.r-project.org/package=TropFishR)
+[![CRAN
+checks](https://badges.cranchecks.info/worst/TropFishR.svg)](https://cran.r-project.org/web/checks/check_results_TropFishR.html)
 [![last month
 downloads](https://cranlogs.r-pkg.org/badges/TropFishR)](https://cran.r-project.org/package=TropFishR)
-[![total
-downloads](https://cranlogs.r-pkg.org/badges/grand-total/TropFishR)](https://cran.r-project.org/package=TropFishR)
-[![GitHub release](https://img.shields.io/github/release/tokami/TropFishR.svg)](https://github.com/tokami/TropFishR/releases)
+[![DOI](https://img.shields.io/badge/DOI-10.1111%2F2041--210X.12791-blue)](https://doi.org/10.1111/2041-210X.12791)
+[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+<!--- [![GitHub -->
+    <!--release](https://img.shields.io/github/release/tokami/TropFishR.svg)](https://github.com/tokami/TropFishR/releases) --->
+[![Codecov test coverage](https://codecov.io/gh/tokami/TropFishR/graph/badge.svg)](https://app.codecov.io/gh/tokami/TropFishR)
+
 
 TropFishR is a collection of fish stock assessment methods for
 length-frequency and age-based data, aimed at data-poor fisheries. It
