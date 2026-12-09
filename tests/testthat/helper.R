@@ -10,14 +10,22 @@ quiet <- function(expr) {
 }
 
 ## Number of plot pages drawn while evaluating `expr`.
+## Uses the pdf device (identical on all platforms) and reads the page count
+## from the PDF's /Pages object. Counting png files is not reliable: some png
+## devices (e.g. type = "Xlib") write a file even if nothing is drawn.
 count_plot_pages <- function(expr) {
-    dir <- tempfile()
-    dir.create(dir)
-    on.exit(unlink(dir, recursive = TRUE), add = TRUE)
-    grDevices::png(file.path(dir, "page%03d.png"))
+    file <- tempfile(fileext = ".pdf")
+    on.exit(unlink(file), add = TRUE)
+    grDevices::pdf(file)
+    dev <- grDevices::dev.cur()
     utils::capture.output(suppressMessages(force(expr)))
-    grDevices::dev.off()
-    length(list.files(dir))
+    grDevices::dev.off(dev)
+    bytes <- readBin(file, "raw", file.size(file))
+    bytes[bytes == as.raw(0)] <- as.raw(32)
+    txt <- rawToChar(bytes)
+    count <- regmatches(txt, regexpr("/Type /Pages [^>]*/Count [0-9]+", txt,
+                                     useBytes = TRUE))
+    as.integer(sub(".*/Count ", "", count, useBytes = TRUE))
 }
 
 ## Mark a test that documents a known bug. The test body is the correct
