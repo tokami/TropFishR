@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">TropFishR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.7.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,7 +96,9 @@
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <ul><li>
-<code>catchCurve</code> with <code>calc_ogive = TRUE</code> on age composition data (<code>param$age</code>) failed with “object ‘Linf’ not found” after fitting the selection ogive, because the growth parameters were only set for length-frequency data. It now returns <code>t50</code>, <code>t75</code> and <code>t95</code> (and no <code>L50</code>, <code>L75</code> or <code>L95</code>). A variable <code>Linf</code> or <code>K</code> in the user’s workspace is no longer picked up.</li>
+<code>catchCurve</code> with <code>calc_ogive = TRUE</code> on age composition data (<code>param$age</code>) failed with “object ‘Linf’ not found” after fitting the selection ogive, because the growth parameters were only set for length-frequency data. It now returns <code>t50</code>, <code>t75</code> and <code>t95</code> (and no <code>L50</code>, <code>L75</code> or <code>L95</code>). Variables <code>Linf</code>, <code>K</code>, <code>L50</code>, <code>L75</code> or <code>L95</code> in the user’s workspace are no longer picked up.</li>
+<li>
+<code>plot.catchCurve</code> with <code>plot_selec = TRUE</code> (and thus <code>catchCurve</code> with <code>calc_ogive = TRUE, plot = TRUE</code>) failed for age composition data with “object ‘xplotAGE’ not found”.</li>
 <li>
 <code>catchCurve</code> with <code>calc_ogive = TRUE</code>: when the selection ogive could not be estimated (fewer than two length or age classes below the regression interval with an observed selectivity between 0 and 1), <code>L50</code>, <code>L75</code> and <code>L95</code> are NA and every element of the result whose value was NA was renamed “L95”, so <code>L50</code> and <code>L75</code> were missing (later failures such as “argument is of length zero” in <code>predict_mod(curr.Lc = res$L50)</code>). The names are now kept, the selection parameters are NA with a warning, and <code>plot(..., plot_selec = TRUE)</code> shows an empty selection panel instead of failing. Classes with an observed selectivity of exactly 1 (-Inf in the regression) no longer make the ogive regression fail.</li>
 <li>
