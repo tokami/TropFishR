@@ -342,9 +342,11 @@ catchCurve <- function(param,
 
   # Growth parameters: only length-frequency data uses them (below). Age data
   # has none, so its selection ogive gives t50, t75 and t95 but no L50, L75 or L95.
+  # All are created here so that variables in the user's workspace are not used.
   Linf <- NULL
   K <- NULL
   t0 <- NULL
+  L50 <- L75 <- L95 <- NULL
 
   # Length converted catch curve
     if("midLengths" %in% names(res) == TRUE){
@@ -678,9 +680,9 @@ catchCurve <- function(param,
           t50 = t50,
           t75 = t75,
           t95 = t95))
-        if(exists("L50")) ret2$L50 = L50
-        if(exists("L75")) ret2$L75 = L75
-        if(exists("L95")) ret2$L95 = L95
+        if(!is.null(L50)) ret2$L50 = L50
+        if(!is.null(L75)) ret2$L75 = L75
+        if(!is.null(L95)) ret2$L95 = L95
 
         class(ret2) <- "catchCurve"
         if(plot) plot(ret2, plot_selec=TRUE)

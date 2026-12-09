@@ -224,3 +224,28 @@ test_that("catchCurve estimates the selection ogive of age composition data", {
     expect_false(any(c("L50", "L75", "L95") %in% names(res)))
     expect_false(anyDuplicated(names(res)) > 0)
 })
+
+test_that("catchCurve does not return L50, L75 or L95 from the user's workspace", {
+    ## for age data the ogive lengths are not computed; exists("L50") used to
+    ## find a variable of that name in the global environment
+    nms <- c("L50", "L75", "L95")
+    nms <- nms[!vapply(nms, exists, logical(1), envir = globalenv(),
+                       inherits = FALSE)]
+    for (nm in nms) assign(nm, 999, envir = globalenv())
+    withr::defer(rm(list = nms, envir = globalenv()))
+    data(whiting)
+    res <- catchCurve(whiting, catch_columns = 1, reg_int = c(3, 6),
+                      calc_ogive = TRUE, plot = FALSE)
+    expect_false(any(c("L50", "L75", "L95") %in% names(res)))
+})
+
+test_that("catchCurve plots the selection ogive of age composition data", {
+    data(whiting)
+    res <- catchCurve(whiting, catch_columns = 1, reg_int = c(3, 6),
+                      calc_ogive = TRUE, plot = FALSE)
+    ## used to fail with "object 'xplotAGE' not found"
+    expect_gt(count_plot_pages(plot(res, plot_selec = TRUE)), 0)
+    expect_gt(count_plot_pages(
+        catchCurve(whiting, catch_columns = 1, reg_int = c(3, 6),
+                   calc_ogive = TRUE, plot = TRUE)), 0)
+})

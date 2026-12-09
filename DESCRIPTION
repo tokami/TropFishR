@@ -1,8 +1,8 @@
 Package: TropFishR
 Type: Package
 Title: Tropical Fisheries Analysis
-Version: 1.7.7
-Date: 2026-11-15
+Version: 1.7.8
+Date: 2026-12-09
 Authors@R: c(person(given = c("Tobias", "K."),
                     family = "Mildenberger",
                     role = c("aut", "cre"),

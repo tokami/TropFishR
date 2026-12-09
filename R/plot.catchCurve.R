@@ -70,7 +70,6 @@ plot.catchCurve <- function(x, xaxis = 'age', plot_selec = FALSE,
     if("t_midL" %in% names(pes)){
       xplot <- pes$t_midL
       xlabel <- "Relative age [yrs]"
-      xplotAGE <- pes$t_midL
     }else if("tplusdt_2" %in% names(pes)){
       xplot <- pes$tplusdt_2
     }else if("ln_Linf_L" %in% names(pes)){
@@ -81,10 +80,10 @@ plot.catchCurve <- function(x, xaxis = 'age', plot_selec = FALSE,
   if(xaxis == 'length'){
     xplot <- pes$midLengths
     xlabel <- "Length [cm]"
-    if("t_midL" %in% names(pes)){
-        xplotAGE <- pes$t_midL
-    }
   }
+  ## ages for the extrapolated regression line: relative ages of length data,
+  ## otherwise (age data) the x values themselves
+  xplotAGE <- if("t_midL" %in% names(pes)) pes$t_midL else xplot
 
   if("lnC_dt" %in% names(pes)){
     yplot <- pes$lnC_dt
