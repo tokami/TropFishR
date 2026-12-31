@@ -225,3 +225,21 @@ test_that("predict_mod LW_unit = 'g' gives yield in kg and the same reference po
     expect_equal(g$df_Es$Fmax, kg$df_Es$Fmax)
     expect_error(run(LW_unit = "t"), "arg")
 })
+
+test_that("Thompson-Bell F01 with Lc_change does not depend on the number of recruits", {
+    ## small pelagic fish: yield per recruit of a few g (0.003 kg)
+    sel <- list(selecType = "trawl_ogive", L50 = 12, L75 = 13)
+    p <- list(midLengths = seq(0.5, 19.5, 1), Linf = 20, K = 0.9, M = 1.7,
+              a = 0.01, b = 3, meanValue = rep(1, 20))
+    p$FM <- select_ogive(sel, Lt = p$midLengths)
+    run <- function(n, unit = "g", Lc_change = c(10, 12, 13)) {
+        predict_mod(p, FM_change = seq(0, 5, 0.1), Lc_change = Lc_change,
+                    type = "ThompBell", stock_size_1 = n, LW_unit = unit,
+                    s_list = sel, plot = FALSE, hide.progressbar = TRUE)$df_Es
+    }
+    per_recruit <- run(1)
+    expect_equal(per_recruit, run(1e6))
+    expect_equal(per_recruit, run(1, unit = "kg"))
+    ## same F01 as with changes in F only
+    expect_lt(abs(per_recruit$F01[2] - run(1, Lc_change = NULL)$F01), 0.15)
+})

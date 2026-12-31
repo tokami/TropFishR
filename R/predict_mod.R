@@ -1079,12 +1079,12 @@ predict_mod <- function(param, type, FM_change = NA,
         slopeOrg <- (mat_FM_Lc_com.Y[2,] - mat_FM_Lc_com.Y[1,]) /
             (rep(FM_change[2],dim(mat_FM_Lc_com.Y)[2]) -
              rep(FM_change[1],dim(mat_FM_Lc_com.Y)[2]))
-        slope01 <- round(0.1*slopeOrg, 2)
+        slope01 <- 0.1*slopeOrg
         slopes[1,] <- slopeOrg
         for(i in 3:length(FM_change)){
-            slopes[i-1,] <- round((mat_FM_Lc_com.Y[i,] - mat_FM_Lc_com.Y[i-1,]) /
-                                  (rep(FM_change[i],dim(mat_FM_Lc_com.Y)[2]) -
-                                   rep(FM_change[i-1],dim(mat_FM_Lc_com.Y)[2])),2)
+            slopes[i-1,] <- (mat_FM_Lc_com.Y[i,] - mat_FM_Lc_com.Y[i-1,]) /
+                (rep(FM_change[i],dim(mat_FM_Lc_com.Y)[2]) -
+                 rep(FM_change[i-1],dim(mat_FM_Lc_com.Y)[2]))
         }
         dif <- t(apply(slopes,1,function(x) abs(x - slope01)))
         dif[is.na(dif)] <- 1e+11

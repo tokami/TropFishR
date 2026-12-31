@@ -270,6 +270,11 @@
   - The biomass per recruit at F0.1 is now returned as `BPR_F01`. Previously
     it was returned under the duplicate name `YPR_F01` (showing up as
     `YPR_F01.1`).
+  - With `Lc_change` or `tc_change`, `F01` and `E01` no longer depend on
+    `stock_size_1` and the unit of the weight. Previously the slopes of the
+    yield curve were rounded to two decimals, so that `F01` was the first
+    fishing mortality above 0 if the yield was small (e.g. yield per recruit
+    in kg with `stock_size_1 = 1`).
   - Because of the fixes in `stock_sim`, the biomass at `F = 0` and the
     reference point F0.5 are now correct for age-based data.
 - `prod_mod`: the Fox virgin biomass (`Fox_Bv`) is now `exp(c)`, the CPUE at
