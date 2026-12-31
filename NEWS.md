@@ -252,6 +252,15 @@
     was used, so yield and value were too low.
   - With a plus group, `meanB` no longer depends on age classes that are
     older than the plus group.
+- `predict_mod` with `type = "ypr"`:
+  - `F01` is now the fishing mortality at which the slope of the yield per
+    recruit curve against F is 10 % of the slope at the origin, as with
+    `type = "ThompBell"`. Previously the slope against the exploitation rate
+    E was used, so that `F01` was too high (e.g. 1.6 instead of 0.9 for the
+    threadfin example with `tc = 1`). `E01` is still based on the slope
+    against E (as in FiSAT II).
+  - With a selection ogive (`s_list`), `F01` and `E01` were based on a wrong
+    derivative of the yield per recruit curve (`derivative` of `ypr_sel`).
 - `predict_mod` with `type = "ThompBell"`:
   - The exploitation rates of the reference points (`E01`, `Emax`, `E05`,
     `E04`) are now calculated as `E = F / (F + M)`. Previously they could

@@ -153,7 +153,12 @@ A list with the input parameters and dependent on the model type following
            biomass per recruit
      }
      \item \strong{df_Es}: a dataframe with references points (columns) for
-         different Lc values (rows)
+         different Lc values (rows). \code{F01} is the fishing mortality at which
+         the slope of yield per recruit against F is 10 \% of the slope at
+         the first value of \code{FM_change} (which should be 0), \code{E01}
+         the exploitation rate at which the slope against E is 10 \% of the
+         first slope (as in FiSAT II), so that \code{E01} is larger than
+         \code{F01/(F01 + M)}
      \item \strong{df_current}: a dataframe with the exploitation status, yield
          and biomass values of current exploitation or selectivity (if E_curr or
          Lc_tc_curr provided).
