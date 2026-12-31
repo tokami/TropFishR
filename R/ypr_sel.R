@@ -129,9 +129,9 @@ ypr_sel <- function(param, FM_change, Lt, P){
     # reduction factor per size group
     r <- (S2 ^ ((res$M/res$K) * ((FMx/Zx)/(1-(FMx/Zx)))*P)) / (S1 ^ ((res$M/res$K) * ((FMx/Zx)/(1-(FMx/Zx)))*P))
 
-    # derivative of r
-    expo <- (res$M * P * FMx) / (res$K * Zx *(1 - (FMx/Zx)))
-    r.dev <- (res$M * P * S2^expo * (log(S2) - log(S1)) * Zx) / (res$K * S1^expo * (FMx-Zx)^2)
+    # derivative of log(r) with respect to E (exponent: M/K * E/(1-E) * P)
+    dlogr <- (res$M/res$K) * P / (1 - (FMx/Zx))^2 * log(S2/S1)
+    dlogr[!is.finite(dlogr)] <- 0   # length classes reaching Linf
 
     # G per size group
     G <- rep(NA,length(Lt))
@@ -141,16 +141,8 @@ ypr_sel <- function(param, FM_change, Lt, P){
     }
     # G[length(r)] <- 0  # because: rLinf = 0
 
-    # derivative of G
-    G.dev <- rep(NA,length(Lt))
-    G.dev[1] <- r.dev[1]
-    for(x2a in 2:length(r)){
-      G_pre <- rep(NA,x2a)
-      for(x2b in 1:x2a){
-        G_pre[x2b] <- r.dev[x2b] * prod(r[1:x2a][-x2b],na.rm = TRUE)
-      }
-      G.dev[x2a] <- sum(G_pre, na.rm = TRUE)
-    }
+    # derivative of G (G is the cumulative product of r)
+    G.dev <- G * cumsum(dlogr)
 
     ry_rd1 <- ypr(param = res, FM_change = FMx, t = lower_t)
     ry_rd2 <- ypr(param = res, FM_change = FMx, t = upper_t)
@@ -170,14 +162,13 @@ ypr_sel <- function(param, FM_change, Lt, P){
     }
     Y_R.rel_pre <- P * (b_1-b_2)
 
-    # derivative of b1 and b2
+    # derivative of b1 and b2 (product rule)
     dev.b_1 <- rep(NA,length(S1))
     dev.b_2 <- rep(NA,length(S1))
     for (x2 in 2:length(S1)){
-      dev.b_1[x2] <- G.dev[x2-1] * dev.Y_R.rel.tot_1[x2]
-      dev.b_2[x2] <- G.dev[x2] * dev.Y_R.rel.tot_2[x2]
+      dev.b_1[x2] <- G.dev[x2-1] * Y_R.rel_1[x2] + G[x2-1] * dev.Y_R.rel.tot_1[x2]
+      dev.b_2[x2] <- G.dev[x2] * Y_R.rel_2[x2] + G[x2] * dev.Y_R.rel.tot_2[x2]
     }
-    dev.Y_R.rel_pre <- P * (dev.b_1 - dev.b_2)
 
     cum_Y_R.rel <- rep(0,length(S1))
     for (x3 in 2:length(S1)){
@@ -189,14 +180,7 @@ ypr_sel <- function(param, FM_change, Lt, P){
     sryr[FMi] <- cum_Y_R.rel[length(nonNA)]
 
     # total derivative
-    dev.tot <- rep(NA,length(Lt))
-    for(x5 in 2:(length(Lt)-1)){
-      firstA <- Y_R.rel_pre[x5] * G.dev[x5-1] + dev.Y_R.rel_pre[x5] * G[x5-1]
-      secondA <- Y_R.rel_pre[x5+1] * G.dev[x5] + dev.Y_R.rel_pre[x5+1] * G[x5]
-      dev.tot[x5] <- P[x5] * (firstA - secondA)
-      #dev.tot[x3] <- (P[x3]*((dev.Y_R.rel[x3]*G.dev[x3-1]) - (dev.Y_R.rel[x3+1]*G.dev[x3])))
-    }
-    des[FMi] <- sum(dev.tot, na.rm=TRUE)
+    des[FMi] <- sum(P * (dev.b_1 - dev.b_2), na.rm=TRUE)
 
     # total biomass
     srbr[FMi] <- B_R.rel.tot[!is.na(B_R.rel.tot)][length(B_R.rel.tot[!is.na(B_R.rel.tot)])]

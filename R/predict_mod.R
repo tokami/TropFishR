@@ -200,7 +200,13 @@
 #'            biomass per recruit
 #'      }
 #'      \item \strong{df_Es}: a dataframe with references points (columns) for
-#'          different Lc values (rows)
+#'          different Lc values (rows). \code{F01} is the fishing mortality at which
+#'          the slope of yield per recruit against F is 10 \% of the slope at
+#'          the first value of \code{FM_change} (which should be 0), \code{E01}
+#'          the exploitation rate at which the slope against E is 10 \% of the
+#'          first slope (as in FiSAT II), so that \code{E01} is usually
+#'          larger than \code{F01/(F01 + M)}. With \code{type = "ThompBell"},
+#'          \code{E01} is the exploitation rate at \code{F01}
 #'      \item \strong{df_current}: a dataframe with the exploitation status, yield
 #'          and biomass values of current exploitation or selectivity (if E_curr or
 #'          Lc_tc_curr provided).
@@ -536,7 +542,11 @@ predict_mod <- function(param, type, FM_change = NA,
       # reference points
       Nmax <- which.max(Y_R.rel)  #  should be the same as which.min(abs(deri)) which is also labelled Nmax
       deri_pot <- deri[1:Nmax]
-      N01 <- which.min(abs(deri_pot - (deri[1] * 0.1)))
+      NE01 <- which.min(abs(deri_pot - (deri[1] * 0.1)))
+      # deri is the slope with respect to E, but F0.1 is defined by the slope
+      # with respect to F: dY/dF = dY/dE * dE/dF, with dE/dF = M/Z^2
+      deriF <- deri * M / Z^2
+      N01 <- which.min(abs(deriF[1:Nmax] - (deriF[1] * 0.1)))
       N05 <- which.min(abs(B_R.percent - 50))  #which.min(abs(deri - (deri[1] * 0.5)))
 
       df_loop_Es <- data.frame(Lc = ifelse(!is.null(Lci),Lci,NA),
@@ -545,7 +555,7 @@ predict_mod <- function(param, type, FM_change = NA,
                                Fmax = FM_change[Nmax])
       if(length(B_R.percent) > 0) df_loop_Es$F05 <- FM_change[N05]   # WHY NECESSARY????
       # df_loop_Es$Fmax <- FM_change[Nmax]
-      df_loop_Es$E01 <- E[N01]
+      df_loop_Es$E01 <- E[NE01]
       df_loop_Es$Emax <- E[Nmax]
       if(length(B_R.percent) > 0) df_loop_Es$E05 <- E[N05]    # WHY NECESSARY????
       # df_loop_Es$Emax <- E[Nmax]
@@ -1070,12 +1080,12 @@ predict_mod <- function(param, type, FM_change = NA,
         slopeOrg <- (mat_FM_Lc_com.Y[2,] - mat_FM_Lc_com.Y[1,]) /
             (rep(FM_change[2],dim(mat_FM_Lc_com.Y)[2]) -
              rep(FM_change[1],dim(mat_FM_Lc_com.Y)[2]))
-        slope01 <- round(0.1*slopeOrg, 2)
+        slope01 <- 0.1*slopeOrg
         slopes[1,] <- slopeOrg
         for(i in 3:length(FM_change)){
-            slopes[i-1,] <- round((mat_FM_Lc_com.Y[i,] - mat_FM_Lc_com.Y[i-1,]) /
-                                  (rep(FM_change[i],dim(mat_FM_Lc_com.Y)[2]) -
-                                   rep(FM_change[i-1],dim(mat_FM_Lc_com.Y)[2])),2)
+            slopes[i-1,] <- (mat_FM_Lc_com.Y[i,] - mat_FM_Lc_com.Y[i-1,]) /
+                (rep(FM_change[i],dim(mat_FM_Lc_com.Y)[2]) -
+                 rep(FM_change[i-1],dim(mat_FM_Lc_com.Y)[2]))
         }
         dif <- t(apply(slopes,1,function(x) abs(x - slope01)))
         dif[is.na(dif)] <- 1e+11
