@@ -204,8 +204,9 @@
 #'          the slope of yield per recruit against F is 10 \% of the slope at
 #'          the first value of \code{FM_change} (which should be 0), \code{E01}
 #'          the exploitation rate at which the slope against E is 10 \% of the
-#'          first slope (as in FiSAT II), so that \code{E01} is larger than
-#'          \code{F01/(F01 + M)}
+#'          first slope (as in FiSAT II), so that \code{E01} is usually
+#'          larger than \code{F01/(F01 + M)}. With \code{type = "ThompBell"},
+#'          \code{E01} is the exploitation rate at \code{F01}
 #'      \item \strong{df_current}: a dataframe with the exploitation status, yield
 #'          and biomass values of current exploitation or selectivity (if E_curr or
 #'          Lc_tc_curr provided).
